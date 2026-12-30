@@ -793,12 +793,12 @@
     <main id="top">
       <div class="intro">
         <div>
-          <h1>Electronics, code &amp; things I build</h1>
+          <h1>Electronics, code, and projects</h1>
           <p>
-            I'm a third-year student at Adamstown Community College in Dublin. I've been tinkering with electronics and code since I was eight. Lately, I've been building with ESP32 boards, designing PCBs in KiCad, experimenting with radio circuits, and writing C++.
+            I'm in third year at Adamstown Community College in Dublin. I got interested in electronics and programming when I was eight, and I still like learning by trying things out. These days that's usually an ESP32, a radio circuit, a KiCad design, or some C++.
           </p>
           <p>
-            This site is where I keep notes on things I've built, tested, and learned. I'd like to study quantum engineering, electronic and computer engineering, or semiconductor design.
+            I use this site to keep track of projects, test results, and the bits that didn't work first time. I'm still figuring out what I want to study, but quantum engineering, electronics, and chip design all interest me.
           </p>
         </div>
 
@@ -843,7 +843,7 @@
           <strong>Title:</strong> “Evaluating Memory, Latency, and Energy Trade-Offs of Post-Quantum Cryptography on Microcontrollers”
         </p>
         <p>
-          I compared Curve25519 and ML-KEM on an <strong>ESP32-S3-WROOM-1-N16R8</strong>. I locked the clock at 160 MHz, turned off Wi-Fi and Bluetooth, and used ESP-IDF v6.1. The board ran from a 3.30 V bench supply with USB disconnected; I measured current using a SABER DMM in series (200 mA DC range, 0.1 mA resolution). I ran 100 trials and 5 warmups per algorithm in separate 32 KB Core 1 FreeRTOS tasks, then saved the results to NVS flash.
+          For my project, I ran Curve25519 and ML-KEM on an <strong>ESP32-S3-WROOM-1-N16R8</strong> and compared their speed, stack use, and energy. I fixed the clock at 160 MHz, turned off Wi-Fi and Bluetooth, and used ESP-IDF v6.1. The board ran from a 3.30 V bench supply with USB unplugged. A SABER multimeter was wired in series to measure current (200 mA DC range, 0.1 mA resolution). For each algorithm I did 5 warmups, then 100 trials in its own 32 KB Core 1 FreeRTOS task. The results were saved to NVS flash.
         </p>
 
         <p class="scroll-hint">scroll horizontally to see all columns &rarr;</p>
@@ -906,7 +906,7 @@
           </table>
         </div>
         <p class="table-caption">
-          Peak Stack = highest FreeRTOS task high-water mark across KeyGen/Encaps/Decaps (default ESP-IDF <code>app_main</code> stack limit is 3.5 KB). Total Energy sums unrounded op values from <code>pqc_master_results.csv</code> at 3.30 V.
+          Peak stack is the highest task high-water mark across KeyGen, Encaps, and Decaps. For comparison, ESP-IDF's default <code>app_main</code> stack is 3.5 KB. I calculated total energy from the unrounded measurements in <code>pqc_master_results.csv</code> at 3.30 V.
         </p>
 
         <div class="fig-pair">
@@ -972,7 +972,7 @@
                 <text x="513" y="42">Decaps</text>
               </g>
             </svg>
-            <figcaption>fig. 1 — mean execution latency (ms), lower is better.</figcaption>
+            <figcaption>Average time for each operation. Shorter is faster.</figcaption>
           </figure>
 
           <figure>
@@ -1042,7 +1042,7 @@
                 <text x="208" y="60">Decaps</text>
               </g>
             </svg>
-            <figcaption>fig. 2 — peak stack RAM vs. 3.5 KB <code>app_main</code> default.</figcaption>
+            <figcaption>Peak stack use for each operation; the dashed line marks the 3.5 KB <code>app_main</code> default.</figcaption>
           </figure>
         </div>
 
@@ -1098,18 +1098,18 @@
               <line x1="507" y1="95" x2="524" y2="95" stroke="#2ee6c5" stroke-width="2"/><text x="530" y="98.5">ML-KEM-768 (5.16 mJ, vec.)</text>
             </g>
           </svg>
-          <figcaption>fig. 3 — power trace reconstructed from measured plateau currents and mean latencies (125 mW idle floor).</figcaption>
+          <figcaption>Estimated power trace using the measured current plateaus and average run times (125 mW idle).</figcaption>
         </figure>
 
         <div class="inline-notes">
           <p>
-            <strong>Why ML-KEM-768 came out ahead:</strong> Espressif's <code>esp-pqc</code> uses hand-tuned Xtensa vector assembly for 768 (NIST's default tier), while 512 and 1024 still run C code without that optimization. Power draw stayed close across the algorithms (~156–178 mW), so the shorter runtime mattered most: 31.2 ms instead of 811.4 ms, and 5.16 mJ instead of 143.05 mJ.
+            <strong>What surprised me:</strong> ML-KEM-768 finished in 31.2 ms and used 5.16 mJ in my tests. Curve25519 took 811.4 ms and used 143.05 mJ. I think the big difference is that Espressif's <code>esp-pqc</code> has hand-tuned Xtensa vector code for ML-KEM-768, while the 512 and 1024 versions run C without that optimization. Their power draw was pretty similar, so the time spent running made the biggest difference.
           </p>
           <p>
-            <strong>Problems I ran into:</strong> Tape-held breadboard pins added 0.5–2.0 &Omega; against a 0.1 &Omega; shunt, so I soldered the headers instead. Both INA219 modules later shorted internally, and one took out Board #1's regulator; I moved the power tests to Board #2 and used a series multimeter. ML-KEM-1024 also caused stack-overflow panics until I moved it into 32 KB worker tasks.
+            <strong>Things I had to fix:</strong> Some pins held down with tape added 0.5–2.0 &Omega; of resistance, which was a problem next to the 0.1 &Omega; shunt. I soldered the headers instead. Both INA219 modules eventually shorted; one damaged Board #1's regulator, so I moved the measurements to Board #2 and used a multimeter in series. ML-KEM-1024 also kept crashing with stack overflows until I gave it a 32 KB worker task.
           </p>
           <p>
-            <strong>Battery-life estimates:</strong> For a 220 mAh CR2032 re-keying every 5 minutes for a year, ML-KEM-768 would use an estimated 22.8% of the battery's energy; ML-KEM-1024 would need 460.9%. For a 2,000 mAh / 3.6 V meter re-keying hourly for 5 years, the estimates are 0.87% and 17.6%, respectively.
+            <strong>Battery estimate:</strong> I also worked out what the test results might mean for two devices. If a 220 mAh CR2032 re-keyed every 5 minutes for a year, the estimate is 22.8% of its energy for ML-KEM-768 and 460.9% for ML-KEM-1024. For a 2,000 mAh, 3.6 V meter re-keying hourly for 5 years, it's 0.87% and 17.6%. These are estimates based on the measurements above.
           </p>
         </div>
       </section>
@@ -1132,7 +1132,7 @@
               <span class="log-date">2026</span>
               <span>
                 <span class="log-title">Hack Club — Stardance &amp; Fabricate</span>
-                <span class="log-brief">Volunteer / participant; custom KiCad PCB and 3D-printed enclosure.</span>
+                <span class="log-brief">Hack Club programs, a PCB I designed, and an enclosure I printed.</span>
               </span>
               <span class="log-cat">hardware/rf</span>
               <span class="toggle" aria-hidden="true"></span>
@@ -1151,7 +1151,7 @@
               <span class="log-date">2026</span>
               <span>
                 <span class="log-title">88–108 MHz FM Transmitter</span>
-                <span class="log-brief">Breadboard 2N2222A FM transmitter with a hand-wound air-core coil.</span>
+                <span class="log-brief">A breadboard transmitter and a coil I wound by hand.</span>
               </span>
               <span class="log-cat">hardware/rf</span>
               <span class="toggle" aria-hidden="true"></span>
@@ -1171,16 +1171,16 @@
               <span class="log-date">2026</span>
               <span>
                 <span class="log-title">7 MHz &amp; 14 MHz Direct Conversion Receivers (DCR)</span>
-                <span class="log-brief">Amateur radio CW Morse reception on the 40 m and 20 m bands.</span>
+                <span class="log-brief">Direct-conversion receivers for listening to CW on 40 m and 20 m.</span>
               </span>
               <span class="log-cat">hardware/rf</span>
               <span class="toggle" aria-hidden="true"></span>
             </summary>
             <div class="log-body">
-              <p>I built and tested 7 MHz and 14 MHz direct-conversion receivers for CW Morse. The 7 MHz breadboard version uses an SA612/NE602 mixer, an LM386 audio amp set to gain 200, and T50-6 toroids. Its VFO covers about 7.00–7.06 MHz.</p>
+              <p>I made these receivers to listen for CW Morse on the 40 m and 20 m bands. The 7 MHz version is on a breadboard, with an SA612/NE602 mixer, an LM386 audio amp (gain 200), and T50-6 toroids. I tuned its VFO across roughly 7.00–7.06 MHz.</p>
               <figure>
                 <img src="dcr_7mhz_schematic.png" alt="7 MHz direct-conversion receiver schematic using an SA612 or NE602 and an LM386">
-                <figcaption>7 MHz receiver schematic, from antenna and mixer through the audio amplifier.</figcaption>
+                <figcaption>The circuit I used for the 7 MHz receiver.</figcaption>
               </figure>
               <div class="log-stack">parts: SA612/NE602, LM386, T50-6 toroids, 10–60 pF trimmer</div>
             </div>
@@ -1191,13 +1191,13 @@
               <span class="log-date">2026</span>
               <span>
                 <span class="log-title">FM Tuners &amp; 433 MHz Transceivers</span>
-                <span class="log-brief">HEX3653 and RDA5807M FM tuners plus CC1101 transceiver testing.</span>
+                <span class="log-brief">Trying out two FM receiver modules and a 433 MHz radio.</span>
               </span>
               <span class="log-cat">hardware/rf</span>
               <span class="toggle" aria-hidden="true"></span>
             </summary>
             <div class="log-body">
-              <p>I tested HEX3653 and RDA5807M FM tuner modules, along with a 433 MHz CC1101 transceiver connected to an ESP32-S3.</p>
+              <p>I've been trying out the HEX3653 and RDA5807M FM tuner modules, and wiring a 433 MHz CC1101 to an ESP32-S3. These are the pin connections I used:</p>
               <div class="pin-grid">
                 <table class="pin-table">
                   <caption>CC1101 (433 MHz) &rarr; ESP32-S3 SPI</caption>
@@ -1224,11 +1224,11 @@
               </div>
               <figure>
                 <img src="cc1101_esp32_schematic.png" alt="433 MHz CC1101 transceiver wired to an ESP32-S3 over SPI">
-                <figcaption>CC1101-to-ESP32-S3 SPI wiring, with a 433 MHz antenna and 3.3 V logic.</figcaption>
+                <figcaption>My SPI wiring for the CC1101 and ESP32-S3.</figcaption>
               </figure>
               <figure>
                 <img src="rda5807m_fm_rx.png" alt="RDA5807M FM receiver wired to an ESP32 or Arduino over I2C">
-                <figcaption>RDA5807M FM receiver wiring, including I2C pull-ups, audio outputs, and antenna.</figcaption>
+                <figcaption>RDA5807M connections for I2C, audio, and the antenna.</figcaption>
               </figure>
               <div class="log-stack">stack: HEX3653, RDA5807M, CC1101 (433 MHz), ESP32-S3</div>
             </div>
@@ -1239,16 +1239,16 @@
               <span class="log-date">2026</span>
               <span>
                 <span class="log-title">SDR Ground Station (ISS &amp; Satellite Reception)</span>
-                <span class="log-brief">Grant-funded Software-Defined Radio setup for live satellite passes.</span>
+                <span class="log-brief">A grant helped me set up an SDR station for satellite listening.</span>
               </span>
               <span class="log-cat">hardware/rf</span>
               <span class="toggle" aria-hidden="true"></span>
             </summary>
             <div class="log-body">
-              <p>I set up a grant-funded software-defined radio (SDR) ground station to listen for satellite and International Space Station (ISS) transmissions.</p>
+              <p>A grant helped me get a software-defined radio ground station set up. I've been using it to listen for satellite signals and transmissions from the ISS.</p>
               <figure>
                 <img src="Figure_1.png" alt="SDR spectrum and waterfall centered on a signal at 145.800 MHz">
-                <figcaption>SDR waterfall and spectrum centered on 145.800 MHz.</figcaption>
+                <figcaption>A signal showing up in the spectrum and waterfall at 145.800 MHz.</figcaption>
               </figure>
               <div class="log-stack">stack: RTL-SDR, ISS SSTV, satellite reception</div>
             </div>
@@ -1259,16 +1259,16 @@
               <span class="log-date">Winner</span>
               <span>
                 <span class="log-title">Tony Stark Arc Reactor (Onshape)</span>
-                <span class="log-brief">1st place in the school 3D printing competition.</span>
+                <span class="log-brief">The Onshape model that won the school 3D-printing competition.</span>
               </span>
               <span class="log-cat">cad/games</span>
               <span class="toggle" aria-hidden="true"></span>
             </summary>
             <div class="log-body">
-              <p>I designed this arc reactor in Onshape, with a slotted outer ring, a layered center, and a side connector. I printed it on a Bambu Lab A1 and adjusted the clearances so the parts fit together. It won first place in the school 3D-printing competition.</p>
+              <p>I modelled the arc reactor in Onshape, then printed it on the Bambu Lab A1. I had to adjust the clearances to get the parts to fit. It ended up winning the school 3D-printing competition.</p>
               <figure class="narrow">
                 <img src="model.png" alt="3D CAD model of a custom arc reactor">
-                <figcaption>My Onshape model for the arc reactor.</figcaption>
+                <figcaption>The model before printing.</figcaption>
               </figure>
               <div class="log-stack">stack: Onshape, Bambu Lab A1</div>
             </div>
@@ -1279,15 +1279,15 @@
               <span class="log-date">Nov 2026</span>
               <span>
                 <span class="log-title">Web-Based Circuit Simulator (CS50x Final Project)</span>
-                <span class="log-brief">A browser-based circuit simulator I made for my CS50x final project.</span>
+                <span class="log-brief">My CS50x final project: a circuit simulator that runs in the browser.</span>
               </span>
               <span class="log-cat">software</span>
               <span class="toggle" aria-hidden="true"></span>
             </summary>
             <div class="log-body">
               <p>
-                I built a browser-based circuit simulator for Harvard's CS50x final project and completed the course's 10 problem sets. You can
-                <a href="https://cs50.harvard.edu/certificates/b59bc1d6-e611-496b-9d23-0e3232b5b243" target="_blank" rel="noopener noreferrer">verify my certificate</a>.
+                For my CS50x final project, I made a circuit simulator that runs in the browser. I also finished the course's 10 problem sets. My certificate is
+                <a href="https://cs50.harvard.edu/certificates/b59bc1d6-e611-496b-9d23-0e3232b5b243" target="_blank" rel="noopener noreferrer">here</a>.
               </p>
               <div class="log-stack">stack: JavaScript, HTML, CSS</div>
             </div>
@@ -1298,14 +1298,14 @@
               <span class="log-date">CBA 1</span>
               <span>
                 <span class="log-title">Ultrasonic Distance Meter (Science CBA 1)</span>
-                <span class="log-brief">An ESP32 and HC-SR04 distance meter with a live TFT readout.</span>
+                <span class="log-brief">My ESP32 distance meter, using an HC-SR04 and a small TFT screen.</span>
               </span>
               <span class="log-cat">school/fab</span>
               <span class="toggle" aria-hidden="true"></span>
             </summary>
             <div class="log-body">
               <p>
-                I measured distance from the HC-SR04's 40 kHz echo using <code>D = 343 m/s &times; t / 2</code>. A 5.1 k&Omega; / 10 k&Omega; divider brought the sensor's 5 V ECHO signal down to 3.3 V for GPIO36, and an SPI TFT showed the reading. It ran on four AA batteries.
+                The HC-SR04 sends a 40 kHz pulse and measures the echo time. I used <code>D = 343 m/s &times; t / 2</code> to calculate the distance. A 5.1 k&Omega; / 10 k&Omega; divider brought the 5 V ECHO signal down for the ESP32's 3.3 V GPIO36. The reading appeared on an SPI TFT, and the whole thing ran on four AA batteries.
               </p>
               <div class="table-scroll">
                 <table class="data-table">
@@ -1326,7 +1326,7 @@
                   </tbody>
                 </table>
               </div>
-              <p class="table-caption">3 trials per distance (10–50 cm). Largest reported error: +0.43 cm at 10 cm. Planned improvement: thermistor for temperature-compensated speed of sound and a PCB instead of breadboard.</p>
+              <p class="table-caption">I took three readings at each distance. The biggest error was +0.43 cm at 10 cm. Next time, I'd add a thermistor to account for temperature and make a PCB instead of using a breadboard.</p>
               <div class="log-stack">stack: ESP32-WROOM, HC-SR04, ST7735/ST7739 TFT, C++ (Arduino IDE), Adafruit_GFX</div>
             </div>
           </details>
@@ -1336,15 +1336,15 @@
               <span class="log-date">2026</span>
               <span>
                 <span class="log-title">Hand-Gesture Air-Mouse (<code>jarvis.py</code>)</span>
-                <span class="log-brief">A webcam hand-tracking mouse, with motion data from a Galaxy Watch.</span>
+                <span class="log-brief">I used hand tracking and watch motion data to control the cursor.</span>
               </span>
               <span class="log-cat">software</span>
               <span class="toggle" aria-hidden="true"></span>
             </summary>
             <div class="log-body">
               <ul>
-                <li>Uses MediaPipe Tasks (<code>HandLandmarker</code>) and OpenCV for real-time hand tracking.</li>
-                <li>Drives dual-monitor input through PyAutoGUI paired with Samsung Galaxy Watch 4 IMU sensor readings.</li>
+                <li>I used MediaPipe Tasks (<code>HandLandmarker</code>) and OpenCV to track my hand with a webcam.</li>
+                <li>PyAutoGUI moves the cursor across both monitors. I also used motion readings from a Samsung Galaxy Watch 4.</li>
               </ul>
               <div class="log-stack">stack: Python, MediaPipe Tasks, OpenCV, PyAutoGUI, Galaxy Watch 4 IMU</div>
             </div>
@@ -1355,13 +1355,13 @@
               <span class="log-date">2026</span>
               <span>
                 <span class="log-title">2D Metroidvania &amp; RPG (Team of 9)</span>
-                <span class="log-brief">I programmed the player's movement states in C# and Unity.</span>
+                <span class="log-brief">I'm working on the player's movement code in Unity.</span>
               </span>
               <span class="log-cat">cad/games</span>
               <span class="toggle" aria-hidden="true"></span>
             </summary>
             <div class="log-body">
-              <p>Building a 2D game with nine school friends. My part is programming Finite State Machines in C# for ground movement, wall jumps, and dashes.</p>
+              <p>Nine of us are making a 2D game together. I'm working on the movement states in C#: walking, wall jumps, and dashes.</p>
               <div class="log-stack">stack: Unity, C#, FSM</div>
             </div>
           </details>
@@ -1371,13 +1371,13 @@
               <span class="log-date">2027</span>
               <span>
                 <span class="log-title">Engineering Practical Fabrication</span>
-                <span class="log-brief">A school build using sheet metal, acrylic, and 1:2 drawings.</span>
+                <span class="log-brief">For class, I'm making parts from sheet metal and acrylic.</span>
               </span>
               <span class="log-cat">school/fab</span>
               <span class="toggle" aria-hidden="true"></span>
             </summary>
             <div class="log-body">
-              <p>Working through the 2027 Junior Cycle Engineering practical, drafting 1:2 scale drawings and machining sheet-metal and acrylic components.</p>
+              <p>For the 2027 Junior Cycle Engineering practical, I'm drawing the parts at 1:2 scale and making them from sheet metal and acrylic.</p>
               <div class="log-stack">stack: 1:2 technical drawing, sheet metal, acrylic</div>
             </div>
           </details>
@@ -1387,13 +1387,13 @@
               <span class="log-date">Jun 2026</span>
               <span>
                 <span class="log-title">AIKO Voice Assistant</span>
-                <span class="log-brief">Python voice-activated desktop assistant.</span>
+                <span class="log-brief">An early Python project: a voice-controlled desktop assistant.</span>
               </span>
               <span class="log-cat">software</span>
               <span class="toggle" aria-hidden="true"></span>
             </summary>
             <div class="log-body">
-              <p>Earlier Python project listening for spoken commands to run local desktop tasks.</p>
+              <p>This was one of my earlier Python projects. I was experimenting with voice commands to trigger tasks on my computer.</p>
               <p><a href="https://github.com/Abadisbest1234/Aiko-A.I" target="_blank" rel="noopener noreferrer">View the AIKO repository on GitHub</a>.</p>
               <div class="log-stack">stack: Python</div>
             </div>
@@ -1402,18 +1402,18 @@
       </section>
 
       <section id="workbench">
-        <h2>Workbench &amp; salvage</h2>
+        <h2>My workbench</h2>
         <div class="bench-grid">
           <div>
-            <h3>Repairs &amp; habits</h3>
+            <h3>Repairs and reused parts</h3>
             <ul class="plain-list">
-              <li><strong>Broken ESP32-C3 USB-C port fix:</strong> the USB-C port snapped off an ESP32-C3 SuperMini, so I bridged an ESP32-WROOM as a UART programmer to keep flashing it.</li>
-              <li><strong>Harvesting parts:</strong> I pull magnet wire out of dead motors for winding coils and reuse salvaged radio modules from broken electronics.</li>
-              <li><strong>OS setup:</strong> bare-metal Arch Linux (KDE Plasma 6) dual-booted with Windows 11 Pro, mostly favoring open-source tools.</li>
+              <li>The USB-C port broke off my ESP32-C3 SuperMini. I used an ESP32-WROOM as a UART programmer so I could keep flashing it.</li>
+              <li>I save useful parts from broken electronics. I've pulled magnet wire from old motors to wind coils and reused radio modules.</li>
+              <li>I use Arch Linux with KDE Plasma 6, alongside Windows 11 Pro.</li>
             </ul>
           </div>
           <div>
-            <h3>Tools on the desk</h3>
+            <h3>Tools I use</h3>
             <ul class="desk-list">
               <li>SH72 soldering iron</li>
               <li>SABER digital multimeter</li>
@@ -1425,7 +1425,7 @@
       </section>
 
       <section id="toolkit">
-        <h2>Toolkit &amp; study</h2>
+        <h2>What I'm learning and using</h2>
         <table class="kit-table">
           <tbody>
             <tr>
@@ -1442,60 +1442,60 @@
             </tr>
             <tr>
               <th>Physics / School</th>
-              <td>Self-studying Leaving Cert Physics using Folens' <em>Real World Physics</em> (2nd Ed.). Senior Cycle plan: HL Maths, Applied Maths, Physics, Engineering, Computer Science.</td>
+              <td>I'm studying Leaving Cert Physics with Folens' <em>Real World Physics</em> (2nd Ed.). For Senior Cycle, I'm considering HL Maths, Applied Maths, Physics, Engineering, and Computer Science.</td>
             </tr>
             <tr>
               <th>Hosting</th>
-              <td>GitHub Pages (<code>abadisbest1234</code>), Netlify, custom domain <code>abdul-abad.me</code></td>
+              <td>I host projects on GitHub Pages and Netlify. This site is at <code>abdul-abad.me</code>.</td>
             </tr>
           </tbody>
         </table>
       </section>
 
       <section id="log-timeline">
-        <h2>Milestones</h2>
+        <h2>Things I've done</h2>
         <dl class="dl-rows">
           <div class="dl-row">
             <dt>2027</dt>
-            <dd>Stripe Young Scientist &amp; Technology Exhibition, Stand 1531 (<code>PR12005</code>), Technology (Intermediate), Dublin. Repo: <a href="https://github.com/Abadisbest1234/Esp32-PQC" target="_blank" rel="noopener noreferrer">Esp32-PQC</a>.</dd>
+            <dd>My project with Imayan Jaganathan was selected for the Technology (Intermediate) category. We're at Stand 1531 (ref <code>PR12005</code>). <a href="https://github.com/Abadisbest1234/Esp32-PQC" target="_blank" rel="noopener noreferrer">Project repository</a>.</dd>
           </div>
           <div class="dl-row">
             <dt>2026</dt>
-            <dd>Hack Club — Volunteer / Participant (Stardance &amp; Fabricate).</dd>
+            <dd>I took part in Hack Club's Stardance and Fabricate programs, and volunteered at events.</dd>
           </div>
           <div class="dl-row">
             <dt>Nov 2026</dt>
             <dd>
-              Completed Harvard CS50x online (<a href="https://cs50.harvard.edu/certificates/b59bc1d6-e611-496b-9d23-0e3232b5b243" target="_blank" rel="noopener noreferrer">verify certificate</a>); final project was the web-based circuit simulator.
+              I finished Harvard's CS50x course and made a browser circuit simulator for my final project. <a href="https://cs50.harvard.edu/certificates/b59bc1d6-e611-496b-9d23-0e3232b5b243" target="_blank" rel="noopener noreferrer">Certificate</a>.
             </dd>
           </div>
           <div class="dl-row">
             <dt>Oct 2026</dt>
-            <dd>Registered and launched <code>abdul-abad.me</code> on GitHub Pages and Netlify.</dd>
+            <dd>I put this site online at <code>abdul-abad.me</code> using GitHub Pages and Netlify.</dd>
           </div>
           <div class="dl-row">
             <dt>Jul 2026</dt>
-            <dd>Completed SoloLearn C++ introductory course.</dd>
+            <dd>I finished SoloLearn's introductory C++ course.</dd>
           </div>
           <div class="dl-row">
             <dt>2026</dt>
-            <dd>92% average results across STEM subjects at Adamstown Community College.</dd>
+            <dd>My average across STEM subjects at Adamstown Community College was 92%.</dd>
           </div>
           <div class="dl-row">
             <dt>1st &amp; 2nd Yr</dt>
-            <dd>Qualified for All-Ireland Programming Olympiad (AIPO) National Finals both years. Won school 3D printing competition (Arc Reactor).</dd>
+            <dd>I reached the All-Ireland Programming Olympiad (AIPO) National Finals in both years. I also won the school 3D-printing competition with the Arc Reactor.</dd>
           </div>
           <div class="dl-row">
             <dt>Age 8</dt>
-            <dd>Started learning electronics and programming.</dd>
+            <dd>I started learning electronics and programming.</dd>
           </div>
         </dl>
       </section>
 
       <section id="contact">
         <h2>Contact</h2>
-        <p>Have a question about one of my projects? Leave me a message by <a href="https://github.com/Abadisbest1234/Abadisbest1234.github.io/issues/new" target="_blank" rel="noopener noreferrer">opening an issue on this site's GitHub repository</a>.</p>
-        <p>GitHub issues are public, so please don't include private information.</p>
+        <p>Want to ask me about a project? You can <a href="https://github.com/Abadisbest1234/Abadisbest1234.github.io/issues/new" target="_blank" rel="noopener noreferrer">leave a message on GitHub</a>.</p>
+        <p>That message will be public, so don't include anything private.</p>
       </section>
     </main>
 
